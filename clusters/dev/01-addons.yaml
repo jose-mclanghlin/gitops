@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: addons
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: addons
+    plub.com/team: plataform-devops
+    plub.com/environment: dev
+  annotations:
+    plub.com/description: "Addons are additional cluster required software."
+    plub.com/app-of-apps: "true"
+spec:
+  project: default
+  source:
+    repoURL: https://gitea.plub.com/PLUB-S.A/gitops.git
+    targetRevision: main
+    path: clusters/dev/addons
+    directory:
+      recurse: true
+    exclude: '{config.json,*.md,*.txt,env-usw2/*}'    
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    syncOptions:
+      - Prune=confirm   # Confirm before pruning resources
+      - Delete=confirm  # Confirm before deleting resources
+    automated:
+      selfHeal: true

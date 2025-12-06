@@ -1,0 +1,23 @@
+See more: https://github.com/argoproj/argocd-example-apps
+See more: https://medium.com/dzerolabs/turbocharge-argocd-with-app-of-apps-pattern-and-kustomized-helm-ea4993190e7c
+See more: https://medium.com/@andersondario/argocd-app-of-apps-a-gitops-approach-52b17a919a66
+See more: https://dev.to/hassan_aftab/app-of-apps-pattern-efficient-kubernetes-deployment-strategies-with-terraform-and-argocd-ch9
+See more: https://github.com/argoproj/argocd-example-apps/tree/master (good)
+See more: https://medium.com/@Mohammed_Ehab/argocd-enable-web-terminal-594966593b2c
+See more: https://medium.com/@osascourage27/new-approach-integrating-rollouts-extension-into-argocd-ui-for-advanced-kubernetes-deployments-61de89cd6a24
+See more: https://www.ventx.de/en/blog/argo_cd_app_of_apps_pattern/ (good)
+Seee more: https://github.com/argo-universe/argo-bigbang (good)
+See more: https://stackoverflow.com/questions/74042661/how-to-manage-dependencies-with-argocd (good)
+
+Step:
+- minikube start --memory=8192 --cpus=4 --driver=docker
+- kubectl get applicationset -n argocd
+- kubectl logs -n argocd deployment/argocd-applicationset-controller -f
+- kubectl port-forward -n argocd svc/argocd-server 8080:80
+- kubectl delete applicationset dev-addons -n argocd
+- kubectl apply -f .\01-root-applications.yaml -n argocd
+- kubectl create configmap argocd-tls-certs-cm -n argocd --from-file=gitea.plub.com=ssl.crt --dry-run=client -o yaml | kubectl apply -f -
+- kubectl delete application dev-addons -n argocd
+
+ (verified certificate)
+- kubectl exec -it -n argocd argocd-repo-server-78fd96d789-qbqxk -- git ls-remote https://gitea.plub.com/PLUB-S.A/gitops.git

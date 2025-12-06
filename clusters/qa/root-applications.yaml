@@ -1,0 +1,61 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: qa-apps
+  namespace: argocd
+spec:
+  generators:
+    - git:
+        repoURL: https://gitea.plub.com/PLUB-S.A/gitops.git
+        revision: main
+        directories:
+          - path: clusters/qa/apps/*/
+  template:
+    metadata:
+      name: '{{path.basename}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://gitea.plub.com/PLUB-S.A/gitops.git
+        targetRevision: main
+        path: clusters/qa/apps/{{path.basename}}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{path.basename}}-qa'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: qa-addons
+  namespace: argocd
+spec:
+  generators:
+    - git:
+        repoURL: https://gitea.plub.com/PLUB-S.A/gitops.git
+        revision: main
+        directories:
+          - path: clusters/qa/addons/*/
+  template:
+    metadata:
+      name: '{{path.basename}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://gitea.plub.com/PLUB-S.A/gitops.git
+        targetRevision: main
+        path: clusters/qa/addons/{{path.basename}}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{path.basename}}-system'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bilbao
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://gitea.plub.com/PLUB-S.A/borneo.git
+    targetRevision: main
+    path: helm/charts/bilbao
+    helm:
+      valueFiles:
+        - values.yaml
+        - qa.yaml
+      releaseName: bilbao
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: bilbao-qa
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
