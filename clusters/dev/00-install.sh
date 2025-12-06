@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Load environment variables
+if [[ -f ".env" ]]; then
+    export $(grep -v '^#' .env | xargs)
+fi
+
 # Set Git credentials for private repositories
 REPO_URL_GITOPS=$GIT_URL_GITOPS
 REPO_URL_BORNEO=$GIT_URL_BORNEO
@@ -22,17 +27,14 @@ if [[ -z "$REPO_URL_BORNEO" ]]; then
     exit 1
 fi
 
-# Create Kubernetes namespaces for ArgoCD and Ingress
-kubectl create ns argocd
+# Create Kubernetes namespaces for ArgoCD
+kubectl create ns argocd --dry-run=client -o yaml | kubectl apply -f -
 
-# --------------------------------------------------------------------------------------------
 # Install ArgoCD
-# --------------------------------------------------------------------------------------------
 helm repo add argo https://argoproj.github.io/argo-helm
 helm repo update argo
 helm upgrade --install argocd argo/argo-cd -n argocd --version 5.34.5
 
-# Wait for the Deployment to be ready
 echo "Waiting for Deployment to be ready..."
 kubectl wait --for=condition=available --timeout=300s deployment/argocd-server -n argocd
 
@@ -40,21 +42,22 @@ kubectl wait --for=condition=available --timeout=300s deployment/argocd-server -
 # Create secret for GITOPS repository
 # ------------------------------------------------------------------------------
 kubectl create secret generic gitops-repo-creds -n argocd \
+    --from-literal=type=git \
     --from-literal=username="$REPO_USER" \
-    --from-literal=password="$REPO_PASSWORD" \
+    --from-literal=password="$(printf '%s' "$REPO_PASSWORD")" \
     --from-literal=url="$REPO_URL_GITOPS" \
     --dry-run=client -o yaml | kubectl apply -f -
 
 kubectl label secret gitops-repo-creds -n argocd \
     argocd.argoproj.io/secret-type=repository --overwrite
 
-
 # ------------------------------------------------------------------------------
 # Create secret for BORNEO repository
 # ------------------------------------------------------------------------------
 kubectl create secret generic borneo-repo-creds -n argocd \
+    --from-literal=type=git \
     --from-literal=username="$REPO_USER" \
-    --from-literal=password="$REPO_PASSWORD" \
+    --from-literal=password="$(printf '%s' "$REPO_PASSWORD")" \
     --from-literal=url="$REPO_URL_BORNEO" \
     --dry-run=client -o yaml | kubectl apply -f -
 
