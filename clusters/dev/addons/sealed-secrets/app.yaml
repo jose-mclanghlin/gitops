@@ -6,7 +6,7 @@ metadata:
   finalizers:
   - resources-finalizer.argocd.argoproj.io # Ensure resources are cleaned up on deletion
   labels:
-    app.kubernetes.io/part-of: applications
+    app.kubernetes.io/part-of: addons
     plub.com/team: plataform-devops
     plub.com/environment: dev  
 spec:
