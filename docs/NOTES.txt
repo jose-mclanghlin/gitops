@@ -19,6 +19,7 @@ Steps:
 - kubectl create configmap argocd-tls-certs-cm -n argocd --from-file=gitea.plub.com=ssl.crt --dry-run=client -o yaml | kubectl apply -f -
 - kubectl delete application dev-addons -n argocd
 - kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 --decode && echo
+- bash 00-install.sh
 
  (verified certificate)
 - kubectl exec -it -n argocd argocd-repo-server-78fd96d789-qbqxk -- git ls-remote https://gitea.plub.com/PLUB-S.A/gitops.git
