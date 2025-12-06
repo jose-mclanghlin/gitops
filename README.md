@@ -1,4 +1,4 @@
-# GitOps Platform
+# Gitop Platform
 
 GitOps repository for multi-environment Kubernetes deployments using ArgoCD with simplified single-source configuration.
 
