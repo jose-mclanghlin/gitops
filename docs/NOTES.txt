@@ -8,6 +8,7 @@ See more: https://medium.com/@osascourage27/new-approach-integrating-rollouts-ex
 See more: https://www.ventx.de/en/blog/argo_cd_app_of_apps_pattern/ (good)
 Seee more: https://github.com/argo-universe/argo-bigbang (good)
 See more: https://stackoverflow.com/questions/74042661/how-to-manage-dependencies-with-argocd (good)
+See more: https://medium.com/@randeniyamalitha08/enabling-argocd-metrics-and-monitoring-using-kube-prometheus-stack-ebece18c41d8
 
 Steps:
 - minikube start --memory=8192 --cpus=4 --driver=docker
